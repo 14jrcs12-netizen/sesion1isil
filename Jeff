@@ -1,0 +1,74 @@
+import streamlit as st
+
+# Título y descripción
+st.title("✅ Solucionador y Verificador de Ecuaciones de Primer Grado")
+st.markdown("Una ecuación de primer grado tiene la forma $ax + b = 0$ (donde $a \\neq 0$).")
+
+# --- Sección de Ingreso de Coeficientes ---
+st.header("1. Ingresa los Coeficientes")
+
+# Entradas para a y b
+try:
+    # Usamos un formulario para agrupar los inputs y actualizar solo al presionar el botón
+    with st.form("coeficientes_form"):
+        # Campo para 'a'
+        a = st.number_input("Ingresa el valor de **a**:", value=2.0, format="%.2f", step=0.1)
+        # Campo para 'b'
+        b = st.number_input("Ingresa el valor de **b**:", value=-6.0, format="%.2f", step=0.1)
+        
+        # Botón para mostrar la ecuación
+        submitted = st.form_submit_button("Mostrar Ecuación")
+
+except Exception as e:
+    st.error(f"Error en la entrada de datos: {e}")
+    a = None
+    b = None
+
+
+if submitted and a is not None and b is not None:
+    # Verificación de que 'a' no sea cero
+    if a == 0:
+        st.warning("El coeficiente 'a' no puede ser cero para una ecuación de primer grado.")
+        st.stop()
+    
+    # Mostrar la ecuación
+    ecuacion_latex = f"${a}x + {b} = 0$"
+    st.markdown(f"**La ecuación a resolver es:** {ecuacion_latex}")
+    
+    # --- Sección de Solución y Verificación ---
+    st.header("2. Ingresa tu Solución")
+    
+    # Cálculo de la solución real (para la verificación)
+    # ax + b = 0  =>  ax = -b  =>  x = -b / a
+    solucion_real = -b / a
+    
+    # Campo para que el usuario inserte su resultado
+    # La clave de sesión 'solucion_real' se usa para mantener el valor entre ejecuciones
+    st.session_state['solucion_real'] = solucion_real
+    
+    # Campo de entrada para el usuario
+    st.session_state['resultado_usuario'] = st.number_input(
+        "Ingresa el valor de **x** que crees que resuelve la ecuación:", 
+        format="%.4f", 
+        key="input_resultado"
+    )
+    
+    # Botón de verificación
+    if st.button("Verificar Resultado"):
+        try:
+            resultado_usuario = st.session_state['resultado_usuario']
+            solucion_real = st.session_state['solucion_real']
+            
+            # Tolerancia para comparar números flotantes
+            tolerancia = 0.0001
+            
+            if abs(resultado_usuario - solucion_real) < tolerancia:
+                st.success(f"¡Felicidades! 🎉 Tu resultado **x = {resultado_usuario:.4f}** es correcto.")
+                st.balloons() # ¡Globos de felicitaciones!
+            else:
+                st.error(f"¡Incorrecto! 🙁 El valor **x = {resultado_usuario:.4f}** no es la solución. Vuelve a intentarlo.")
+                # Opcionalmente, puedes dar una pista
+                # st.info(f"Pista: La solución real es $x = {-b / a:.4f}$")
+
+        except Exception as e:
+            st.error("Por favor, asegúrate de ingresar un número válido.")
